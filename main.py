@@ -35,23 +35,21 @@ def gen(b,s):
      if t>=0 and b[t]==0:
       b2=b[:];b2[i]=0;b2[t]=2*s if abs(p)==1 and t//4==(7 if s>0 else 0) else p;ms.append(((i,t),b2))
  return cs or ms
-VT=[0]*160
+VT=[0]*160;ADV=[0,0,2,4,7,11,16,0]
 for i in range(32):
- r=i//4;f=(i%4)*2+r%2;c=3-abs(f-3.5)//1
+ r=i//4;f=(i%4)*2+r%2
  for s in (1,-1):
-  a=r if s>0 else 7-r
-  VT[(s+2)*32+i]=100+a*6+(4 if f in (2,3,4,5) else 0)+(3 if a==0 else 0)+(10 if a==6 else 0)
-  VT[(2*s+2)*32+i]=300+c*4
+  a=r if s>0 else 7-r;g=f if s>0 else 7-f
+  VT[(s+2)*32+i]=100+ADV[a]+(3 if 2<=a<=5 and 2<=g<=5 else 0)-(1 if g in (0,7) else 0)+(8 if a==0 and g in (2,6) else 4 if a==0 and g==4 else 0)
+  c=min(g,7-g)+min(a,7-a)
+  VT[(2*s+2)*32+i]=130+3*c-6
 def ev(b):
  v=0;mat=0;n=0
  for i,p in enumerate(b):
   if p:
    s=1 if p>0 else -1;n+=1
-   val=VT[(p+2)*32+i]
-   for t in MB[i]:
-    if b[t]==0:val+=3
-   v+=val*s;mat+=(100 if abs(p)==1 else 300)*s
- return v+mat*(24-n)//40
+   v+=VT[(p+2)*32+i]*s;mat+=(100 if abs(p)==1 else 130)*s
+ return v+mat*(24-n)//96
 TT={};N=[0];BUD=6000;MATE=100000;KL=[[None,None] for _ in range(80)]
 def search(b,s,d,al,be,ply,ext):
  N[0]+=1
